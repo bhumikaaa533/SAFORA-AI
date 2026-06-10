@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFORA AI | Intelligent Women Safety Ecosystem</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Safora AI is the world's first intelligent women safety ecosystem that predicts danger, protects journeys, and provides emergency assistance.">
+    <meta name="keywords" content="women safety, AI safety, emergency response, safe navigation, Safora AI">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- AUTHENTICATION MODAL -->
+<div id="authModal" class="auth-overlay">
+  <div class="auth-card glass-card">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div style="font-family:'Orbitron',monospace;font-size:2rem;color:var(--cyan);font-weight:900;letter-spacing:2px;text-shadow:0 0 10px var(--cyan);">SAFORA <span style="color:var(--pink);">AI</span></div>
+      <div style="font-size:0.8rem;color:var(--text-mid);letter-spacing:1px;margin-top:0.5rem;">SECURE NETWORK ACCESS</div>
+    </div>
+    
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')" id="tabLogin">LOGIN</div>
+      <div class="auth-tab" onclick="switchAuthTab('signup')" id="tabSignup">SIGN UP</div>
+    </div>
+    
+    <div id="loginForm" class="auth-form active">
+      <div class="form-group">
+        <label>EMAIL</label>
+        <input type="email" id="loginEmail" placeholder="user@example.com">
+      </div>
+      <div class="form-group">
+        <label>PASSWORD</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:1rem;padding:0.8rem;" onclick="handleLogin()">ACCESS SYSTEM</button>
+    </div>
+    
+    <div id="signupForm" class="auth-form">
+      <div class="form-group">
+        <label>FULL NAME</label>
+        <input type="text" id="signupName" placeholder="Your Name">
+      </div>
+      <div class="form-group">
+        <label>EMAIL</label>
+        <input type="email" id="signupEmail" placeholder="user@example.com">
+      </div>
+      <div class="form-group">
+        <label>PASSWORD</label>
+        <input type="password" id="signupPassword" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:1rem;padding:0.8rem;background:rgba(255,45,120,0.1);border-color:var(--pink);color:var(--pink);" onclick="handleSignup()">INITIALIZE ACCOUNT</button>
+    </div>
+    <div id="authError" style="color:var(--red);font-size:0.8rem;margin-top:1rem;text-align:center;height:20px;"></div>
+  </div>
+</div>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- BOOT SCREEN -->
+<div id="bootScreen">
+  <div class="boot-ring"></div>
+  <div class="boot-logo">SAFORA AI</div>
+  <div class="boot-subtitle">Intelligent Women Safety Ecosystem</div>
+  <div class="boot-bar-wrap">
+    <div class="boot-bar-bg"><div class="boot-bar-fill"></div></div>
+    <div class="boot-log" id="bootLog">Initializing safety protocols...</div>
+  </div>
+</div>
+
+<!-- ALERT POPUP -->
+<div id="alertPopup">
+  <div class="alert-card glass-card" style="border-color:rgba(255,51,85,0.4);">
+    <button class="alert-close" onclick="closeAlert()">✕</button>
+    <div class="alert-title red" id="alertTitle">⚠ UNSAFE AREA AHEAD</div>
+    <div class="alert-body" id="alertBody">High-risk zone detected 200m ahead. Alternate safe route available.</div>
+  </div>
+</div>
+
+<!-- FAKE CALL SCREEN -->
+<div class="fake-call-screen" id="fakeCallScreen">
+  <div style="text-align:center;">
+    <div class="call-avatar">👩</div>
+    <div class="call-name">Mom Calling…</div>
+    <div class="call-status-txt">Incoming call • Mobile</div>
+    <div class="call-wave" style="justify-content:center;margin-top:1rem;">
+      <div class="call-wave-bar" style="--d:0.4s;height:20px;"></div>
+      <div class="call-wave-bar" style="--d:0.6s;height:35px;"></div>
+      <div class="call-wave-bar" style="--d:0.5s;height:50px;"></div>
+      <div class="call-wave-bar" style="--d:0.7s;height:30px;"></div>
+      <div class="call-wave-bar" style="--d:0.45s;height:45px;"></div>
+      <div class="call-wave-bar" style="--d:0.55s;height:25px;"></div>
+      <div class="call-wave-bar" style="--d:0.65s;height:40px;"></div>
+    </div>
+  </div>
+  <div class="call-actions" id="callActionsRinging">
+    <div style="text-align:center;">
+      <button class="call-btn call-btn-decline" onclick="endFakeCall()">📵</button>
+      <div style="font-size:0.7rem;color:var(--text-mid);margin-top:0.4rem;">Decline</div>
+    </div>
+    <div style="text-align:center;">
+      <button class="call-btn call-btn-accept" onclick="acceptFakeCall()">📞</button>
+      <div style="font-size:0.7rem;color:var(--text-mid);margin-top:0.4rem;">Accept</div>
+    </div>
+  </div>
+  <div class="call-actions" id="callActionsOngoing" style="display:none;justify-content:center;">
+    <div style="text-align:center;">
+      <button class="call-btn call-btn-decline" onclick="endFakeCall()" style="transform:scale(1.2);">📵</button>
+      <div style="font-size:0.7rem;color:var(--text-mid);margin-top:0.4rem;">End Call</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SAFORA <span>AI</span></div>
+  <ul class="nav-links">
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#navigation">Navigate</a></li>
+    <li><a href="#heatmapSection">Heatmap</a></li>
+    <li><a href="#aiModules">AI Modules</a></li>
+    <li><a href="#emergency">Emergency</a></li>
+    <li><a href="#community">Community</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-secondary" style="font-size:0.65rem;padding:0.4rem 0.8rem;border-color:var(--cyan);color:var(--cyan);" onclick="enableRealWorldSensors()">Activate Sensors</button>
+    <div class="status-dot"></div>
+    <span style="font-size:0.72rem;color:var(--text-mid);font-family:'Share Tech Mono', monospace;">SAFORA ACTIVE</span>
+    <button class="btn-sos-nav" onclick="triggerSOS()">SOS</button>
+  </div>
+</nav>
+
+<!-- ARIA AI ASSISTANT -->
+<div id="ariaFloat">
+  <div class="aria-chat" id="ariaChat">
+    <div class="aria-header">
+      <div class="aria-avatar">🤖</div>
+      <div>
+        <div class="aria-name">ARIA</div>
+        <div class="aria-status-text">AI Safety Assistant • Online</div>
+      </div>
+    </div>
+    <div class="aria-messages" id="ariaMessages">
+      <div class="aria-msg">Hello! I'm ARIA, your intelligent safety companion. How can I protect you today? 🛡️</div>
+    </div>
+    <div class="aria-input-row">
+      <input class="aria-input" id="ariaInput" placeholder="Ask ARIA..." onkeydown="if(event.key==='Enter')sendAria()">
+      <button class="aria-send" onclick="sendAria()">➤</button>
+    </div>
+  </div>
+  <div class="aria-orb" onclick="toggleAria()" title="Chat with ARIA">🤖</div>
+</div>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-orb orb1"></div>
+  <div class="hero-bg-orb orb2"></div>
+  <div class="hero-badge">AI-Powered Safety Ecosystem • Version 3.0</div>
+  <h1 class="hero-title">
+    <span class="t1">Navigate Safely with</span>
+    <span class="t2">SAFORA AI</span>
+  </h1>
+  <p class="hero-sub">
+    The world's first intelligent women safety ecosystem that predicts danger, protects journeys, and provides emergency assistance before threats happen.
+  </p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="scrollToSection('navigation')">Start Safe Journey</button>
+    <button class="btn-secondary" onclick="scrollToSection('dashboard')">View Dashboard</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num" data-target="2847">0</div><div class="stat-label">Women Protected</div></div>
+    <div class="stat-item"><div class="stat-num" data-target="156">0</div><div class="stat-label">Safe Routes Today</div></div>
+    <div class="stat-item"><div class="stat-num" data-target="98">0</div><div class="stat-label">% Accuracy</div></div>
+    <div class="stat-item"><div class="stat-num" data-target="47">0</div><div class="stat-label">SOS Resolved</div></div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" style="max-width:1400px;margin:0 auto;">
+  <div class="flex-between grid-header">
+    <div>
+      <div class="section-label">// Real-Time Overview</div>
+      <h2 class="section-title">Safety Dashboard</h2>
+      <p class="section-desc">Live AI monitoring of your environment, health, and surrounding risk factors.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.8rem;">
+      <div class="toggle-row">
+        <div class="toggle on" id="nightToggle" onclick="toggleNight()"></div>
+        <div class="toggle-label"><strong>Night Shield</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="dashboard-grid">
+    <div class="dash-card glass-card">
+      <span class="dash-icon">🛡️</span>
+      <div class="dash-label">Safety Score</div>
+      <div class="dash-value green" id="dashScore">84</div>
+      <div class="dash-trend">↑ +6 from last hour</div>
+    </div>
+    <div class="dash-card glass-card">
+      <span class="dash-icon">💗</span>
+      <div class="dash-label">Heart Rate</div>
+      <div class="dash-value" id="dashBPM">72</div>
+      <div class="dash-trend">BPM • Normal</div>
+    </div>
+    <div class="dash-card glass-card">
+      <span class="dash-icon">🌙</span>
+      <div class="dash-label">Night Shield</div>
+      <div class="dash-value green" id="nightStatus">ACTIVE</div>
+      <div class="dash-trend">Dark zone protection ON</div>
+    </div>
+    <div class="dash-card glass-card">
+      <span class="dash-icon">📡</span>
+      <div class="dash-label">Threat Level</div>
+      <div class="dash-value green">LOW</div>
+      <div class="dash-trend">No threats detected</div>
+    </div>
+    <div class="dash-card glass-card">
+      <span class="dash-icon">👥</span>
+      <div class="dash-label">Crowd Density</div>
+      <div class="dash-value yellow">MEDIUM</div>
+      <div class="dash-trend">~45 people nearby</div>
+    </div>
+    <div class="dash-card glass-card">
+      <span class="dash-icon">🚖</span>
+      <div class="dash-label">Cab Safety</div>
+      <div class="dash-value green">VERIFIED</div>
+      <div class="dash-trend">Route on track</div>
+    </div>
+    <div class="dash-card glass-card">
+      <span class="dash-icon">🔒</span>
+      <div class="dash-label">Evidence Vault</div>
+      <div class="dash-value">12</div>
+      <div class="dash-trend">Files encrypted & saved</div>
+    </div>
+    <div class="dash-card glass-card">
+      <span class="dash-icon">📶</span>
+      <div class="dash-label">Offline Mode</div>
+      <div class="dash-value green">READY</div>
+      <div class="dash-trend">Mesh network active</div>
+    </div>
+  </div>
+
+  <!-- Safety Score Ring -->
+  <div style="margin-top:2.5rem;">
+    <div class="glass-card" style="padding:2rem;display:grid;grid-template-columns:auto 1fr;gap:3rem;align-items:center;">
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg viewBox="0 0 200 200" width="200" height="200">
+            <circle class="score-ring-track" cx="100" cy="100" r="90"/>
+            <circle class="score-ring-fill" id="scoreCircle" cx="100" cy="100" r="90" stroke="var(--green)"/>
+          </svg>
+          <div class="score-center">
+            <div class="score-num green" id="bigScore">84</div>
+            <div class="score-label green">SAFE</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">// AI Safety Analysis</div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:1.3rem;color:var(--text-bright);margin-bottom:1.5rem;">Current Risk Assessment</h3>
+        <div style="display:flex;flex-direction:column;gap:0.9rem;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-mid);margin-bottom:0.3rem;"><span>Route Safety</span><span class="green">88%</span></div>
+            <div class="safety-bar"><div class="safety-bar-fill" style="width:88%;background:var(--green);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-mid);margin-bottom:0.3rem;"><span>Area Crowd</span><span class="yellow">62%</span></div>
+            <div class="safety-bar"><div class="safety-bar-fill" style="width:62%;background:var(--yellow);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-mid);margin-bottom:0.3rem;"><span>Lighting</span><span class="green">79%</span></div>
+            <div class="safety-bar"><div class="safety-bar-fill" style="width:79%;background:var(--cyan);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-mid);margin-bottom:0.3rem;"><span>Threat Proximity</span><span class="green">94%</span></div>
+            <div class="safety-bar"><div class="safety-bar-fill" style="width:94%;background:var(--green);"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROUTE NAVIGATION -->
+<section id="navigation" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// AI-Powered Routing</div>
+  <h2 class="section-title">Safe Route Navigator</h2>
+  <p class="section-desc">AI analyzes thousands of data points to compute the safest path for your journey.</p>
+  <div class="glass-card" style="padding:2rem;margin-top:2rem;">
+    <div class="route-form">
+      <div class="form-group">
+        <label>📍 Source Location</label>
+        <input type="text" id="routeFrom" placeholder="Enter your current location..." value="Sector 14, Hisar">
+      </div>
+      <div class="form-group">
+        <label>🏁 Destination</label>
+        <input type="text" id="routeTo" placeholder="Enter destination..." value="City Center Mall">
+      </div>
+      <button class="btn-primary" onclick="analyzeRoutes()">Analyze Route</button>
+    </div>
+    <div id="routeResults" style="display:none;">
+      <div class="divider" style="margin:1.5rem 0;"></div>
+      <div id="routeMapContainer" style="width:100%;height:350px;margin-bottom:1.5rem;background:var(--bg-deep);border:1px solid var(--cyan);box-shadow:0 0 15px rgba(0,245,255,0.1);"></div>
+      <div class="route-results">
+        <div class="route-card glass-card" style="border-color:rgba(0,255,136,0.3);">
+          <div class="route-header">
+            <span class="route-type" style="color:var(--green)">🛡 SAFEST ROUTE</span>
+            <span class="badge badge-safe">Safe</span>
+          </div>
+          <div class="route-path">
+            <div class="path-node"><div class="path-dot" style="background:var(--green);"></div><span>Sector 14 Main Road</span></div>
+            <div class="path-line"></div>
+            <div class="path-node"><div class="path-dot" style="background:var(--cyan);"></div><span>Civil Hospital Chowk</span></div>
+            <div class="path-line"></div>
+            <div class="path-node"><div class="path-dot" style="background:var(--cyan);"></div><span>Hansi Gate Market</span></div>
+            <div class="path-line"></div>
+            <div class="path-node"><div class="path-dot" style="background:var(--green);"></div><span>City Center Mall</span></div>
+          </div>
+          <div class="route-meta">
+            <div class="meta-item"><strong>4.2 km</strong>Distance</div>
+            <div class="meta-item"><strong>14 min</strong>ETA</div>
+            <div class="meta-item"><strong>Score: 88</strong>Safety</div>
+          </div>
+          <div class="safety-bar"><div class="safety-bar-fill" style="width:88%;background:var(--green);box-shadow:0 0 8px var(--green);"></div></div>
+        </div>
+        <div class="route-card glass-card" style="border-color:rgba(255,204,0,0.2);">
+          <div class="route-header">
+            <span class="route-type" style="color:var(--yellow)">⚡ SHORTEST ROUTE</span>
+            <span class="badge badge-medium">Medium Risk</span>
+          </div>
+          <div class="route-path">
+            <div class="path-node"><div class="path-dot" style="background:var(--green);"></div><span>Sector 14 Main Road</span></div>
+            <div class="path-line"></div>
+            <div class="path-node"><div class="path-dot" style="background:var(--red);"></div><span>⚠ Red Light Area Lane</span></div>
+            <div class="path-line"></div>
+            <div class="path-node"><div class="path-dot" style="background:var(--yellow);"></div><span>Old Market Bypass</span></div>
+            <div class="path-line"></div>
+            <div class="path-node"><div class="path-dot" style="background:var(--green);"></div><span>City Center Mall</span></div>
+          </div>
+          <div class="route-meta">
+            <div class="meta-item"><strong>3.1 km</strong>Distance</div>
+            <div class="meta-item"><strong>10 min</strong>ETA</div>
+            <div class="meta-item"><strong>Score: 52</strong>Safety</div>
+          </div>
+          <div class="safety-bar"><div class="safety-bar-fill" style="width:52%;background:var(--yellow);box-shadow:0 0 8px var(--yellow);"></div></div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;padding:0.9rem 1.2rem;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.2);border-radius:8px;font-size:0.82rem;color:var(--green);">
+        🤖 ARIA recommends: <strong>Safest Route</strong> — Well-lit path with 3 verified safe spots en route. Night Shield mode is protecting you.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HEATMAP -->
+<section id="heatmapSection" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// Live Safety Intelligence</div>
+  <h2 class="section-title">Live Safety Heatmap</h2>
+  <p class="section-desc">Real-time danger visualization across the city. Community-powered safety data updated every 60 seconds.</p>
+  <div class="heatmap-container">
+    <div id="realMap" style="width:100%;height:100%;position:absolute;inset:0;z-index:1;background:var(--bg-deep);"></div>
+    <div class="map-scan-line" style="z-index:5;"></div>
+    <div class="night-overlay" id="nightOverlay"></div>
+    <div class="heatmap-legend" style="z-index:10;">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red);box-shadow:0 0 5px var(--red);"></div>High Risk</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--yellow);box-shadow:0 0 5px var(--yellow);"></div>Medium</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green);box-shadow:0 0 5px var(--green);"></div>Safe</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--cyan);"></div>Services</div>
+    </div>
+    <div class="heatmap-status">
+      <div style="color:var(--text-dim);margin-bottom:0.3rem;">STATUS</div>
+      <div style="color:var(--green);">● LIVE</div>
+      <div style="margin-top:0.3rem;color:var(--text-dim);">Updated 3s ago</div>
+    </div>
+  </div>
+</section>
+
+<!-- AI MODULES -->
+<section id="aiModules" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// Advanced AI Systems</div>
+  <h2 class="section-title">AI Safety Modules</h2>
+  <p class="section-desc">17 independent AI systems working in concert to keep you safe 24/7.</p>
+  <div class="modules-grid">
+    <div class="module-card glass-card" onclick="toggleVoiceModule()">
+      <div class="module-icon-wrap">🎤</div>
+      <div class="module-title">Voice Stress Detection</div>
+      <div class="module-desc">AI detects panic and fear in your voice. Hidden SOS activates automatically if stress exceeds threshold.</div>
+      <div class="module-status active">Active</div>
+    </div>
+    <div class="module-card glass-card" onclick="triggerStalker()">
+      <div class="module-icon-wrap" style="background:rgba(255,204,0,0.08);border:1px solid rgba(255,204,0,0.2);">👣</div>
+      <div class="module-title">Stalker Detection</div>
+      <div class="module-desc">Monitors movement patterns for repeated following behavior and alerts with safe spot recommendations.</div>
+      <div class="module-status standby">Standby</div>
+    </div>
+    <div class="module-card glass-card" onclick="runDangerPrediction()">
+      <div class="module-icon-wrap" style="background:rgba(255,51,85,0.08);border:1px solid rgba(255,51,85,0.2);">🤖</div>
+      <div class="module-title">AI Danger Prediction</div>
+      <div class="module-desc">Predicts risky situations before you enter using time analysis, crowd density, and pattern recognition.</div>
+      <div class="module-status active">Active</div>
+    </div>
+    <div class="module-card glass-card" onclick="scrollToSection('wearable')">
+      <div class="module-icon-wrap" style="background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.2);">⌚</div>
+      <div class="module-title">Wearable Integration</div>
+      <div class="module-desc">Smartwatch, ring, and wearable device integration for silent shake-triggered emergency alerts.</div>
+      <div class="module-status active">Active</div>
+    </div>
+    <div class="module-card glass-card" onclick="startSafeWalk()">
+      <div class="module-icon-wrap" style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);">🚶‍♀️</div>
+      <div class="module-title">Safe Walk Companion</div>
+      <div class="module-desc">Virtual companion tracks your journey. Trusted contacts notified if route stops unexpectedly.</div>
+      <div class="module-status standby" id="walkStatus">Standby</div>
+    </div>
+    <div class="module-card glass-card">
+      <div class="module-icon-wrap" style="background:rgba(0,136,255,0.08);border:1px solid rgba(0,136,255,0.2);">🧬</div>
+      <div class="module-title">Behavioral Learning AI</div>
+      <div class="module-desc">Learns your daily routines and alerts when you deviate from normal patterns or unsafe timings.</div>
+      <div class="module-status active">Learning</div>
+    </div>
+  </div>
+</section>
+
+<!-- VOICE STRESS EXPANDED -->
+<section id="voiceSection" style="max-width:1400px;margin:0 auto;display:none;">
+  <div class="glass-card">
+    <div class="voice-panel">
+      <div>
+        <div class="section-label">// Audio Analysis</div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--text-bright);margin-bottom:0.5rem;">WHISPER SOS AI</h3>
+        <p style="font-size:0.82rem;color:var(--text-mid);line-height:1.6;margin-bottom:1rem;">Say "Help me", "Unsafe", or "Call mom" — AI detects panic in your voice and secretly activates emergency protocol.</p>
+        <div class="voice-status-text" id="voiceStatusText">🎤 Listening…</div>
+        <div class="stress-meter">
+          <div class="stress-fill" id="stressFill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--text-dim);margin-top:0.3rem;font-family:'Share Tech Mono',monospace;">
+          <span>CALM</span><span>STRESS</span><span>PANIC</span>
+        </div>
+        <button class="voice-btn" onclick="simulateStressDetection()">Simulate Detection</button>
+      </div>
+      <div>
+        <div class="waveform" id="waveform"></div>
+        <div style="text-align:center;margin-top:1rem;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--text-dim);letter-spacing:0.2em;">STRESS LEVEL</div>
+          <div style="font-family:'Orbitron',monospace;font-size:2rem;font-weight:700;color:var(--cyan);" id="stressValue">12%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HEARTBEAT MONITOR -->
+<section id="heartbeat" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// Biometric Monitoring</div>
+  <h2 class="section-title">Heartbeat Panic Monitor</h2>
+  <p class="section-desc">AI-powered biometric analysis detects stress and panic through heart rate patterns.</p>
+  <div class="glass-card" style="padding:2rem;margin-top:2rem;">
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:2rem;align-items:center;">
+      <div style="text-align:center;">
+        <div class="bpm-display" id="bpmDisplay">72</div>
+        <div class="bpm-label">BPM</div>
+        <div style="margin-top:0.5rem;" id="bpmStatus">
+          <span class="badge badge-safe">Normal</span>
+        </div>
+        <button class="shake-btn" onclick="simulatePanic()" style="margin-top:1rem;">Simulate Panic</button>
+      </div>
+      <div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.65rem;letter-spacing:0.2em;color:var(--text-dim);margin-bottom:0.5rem;">LIVE ECG</div>
+        <div class="ecg-wrap">
+          <svg class="ecg-svg" viewBox="0 0 400 80" preserveAspectRatio="none">
+            <path class="ecg-line" d="M0,40 L30,40 L35,38 L40,20 L45,60 L50,40 L55,38 L57,30 L60,42 L65,40 L95,40 L100,40 L105,38 L110,20 L115,60 L120,40 L125,38 L127,30 L130,42 L135,40 L165,40 L170,40 L175,38 L180,20 L185,60 L190,40 L195,38 L197,30 L200,42 L205,40 L235,40 L240,40 L245,38 L250,20 L255,60 L260,40 L265,38 L267,30 L270,42 L275,40 L305,40 L310,40 L315,38 L320,20 L325,60 L330,40 L335,38 L337,30 L340,42 L345,40 L375,40 L380,40 L385,38 L390,20 L395,60 L400,40"/>
+          </svg>
+        </div>
+        <div style="margin-top:1.5rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
+          <div style="text-align:center;padding:0.8rem;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.15);border-radius:8px;">
+            <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--green);">Normal</div>
+            <div style="font-size:0.68rem;color:var(--text-dim);margin-top:0.2rem;">Stress Level</div>
+          </div>
+          <div style="text-align:center;padding:0.8rem;background:rgba(0,245,255,0.05);border:1px solid var(--border);border-radius:8px;">
+            <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--cyan);">120/80</div>
+            <div style="font-size:0.68rem;color:var(--text-dim);margin-top:0.2rem;">Blood Pressure</div>
+          </div>
+          <div style="text-align:center;padding:0.8rem;background:rgba(0,136,255,0.05);border:1px solid rgba(0,136,255,0.15);border-radius:8px;">
+            <div style="font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--blue);">98%</div>
+            <div style="font-size:0.68rem;color:var(--text-dim);margin-top:0.2rem;">SpO2</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOS EMERGENCY -->
+<section id="emergency" style="max-width:1400px;margin:0 auto;padding:5rem 2rem;">
+  <div class="sos-section">
+    <div class="section-label">// Emergency Protocol</div>
+    <h2 class="section-title" style="margin-bottom:0.5rem;">SOS Emergency System</h2>
+    <p style="color:var(--text-mid);font-size:0.9rem;">One tap activates full emergency protocol — location sharing, alerts, siren, and contact notification.</p>
+    <button class="sos-btn" id="sosBtn" onclick="triggerSOS()">
+      <span class="sos-text">SOS</span>
+      <div class="sos-ripple"></div>
+    </button>
+    <div style="display:flex;gap:1rem;margin-top:2rem;width:100%;max-width:400px;">
+      <button class="btn-secondary" id="sirenModuleBtn" style="flex:1;border-color:var(--yellow);color:var(--yellow);" onclick="toggleSirenOnly()">🔊 ACTIVATE SIREN</button>
+      <button class="btn-secondary" style="flex:1;border-color:var(--blue);color:var(--blue);" onclick="triggerOfflineSMS()">📱 OFFLINE SMS</button>
+    </div>
+    <p class="sos-status" id="sosStatus">Tap to activate emergency protocol</p>
+    <div class="sos-grid">
+      <div class="sos-action" onclick="triggerFakeCall()">
+        <div class="sos-action-icon">📞</div>
+        <div class="sos-action-label">Fake Call Escape</div>
+      </div>
+      <div class="sos-action" onclick="shareLocation()">
+        <div class="sos-action-icon">📍</div>
+        <div class="sos-action-label">Share Location</div>
+      </div>
+      <div class="sos-action" onclick="showAlert('⚠ OFFLINE SOS','Emergency SMS sent to 3 contacts via mesh network.')">
+        <div class="sos-action-icon">📱</div>
+        <div class="sos-action-label">Offline SMS SOS</div>
+      </div>
+      <div class="sos-action" onclick="showAlert('🚨 SIREN ACTIVATED','Audio alarm broadcasting. Nearby Safora users alerted.')">
+        <div class="sos-action-icon">🚨</div>
+        <div class="sos-action-label">Activate Siren</div>
+      </div>
+    </div>
+    
+    <!-- REAL CALLING FEATURES -->
+    <div style="margin-top:3rem;text-align:left;">
+      <div style="font-family:'Orbitron',monospace;font-size:0.9rem;color:var(--cyan);margin-bottom:1rem;">// Quick Emergency Dialing</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:1rem;">
+        <a href="tel:112" class="glass-card" style="text-decoration:none;display:flex;align-items:center;gap:1rem;padding:1rem;background:rgba(255,51,85,0.05);border:1px solid rgba(255,51,85,0.2);">
+          <div style="font-size:1.8rem;">👮</div>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--text-bright);">112</div>
+            <div style="font-size:0.75rem;color:var(--red);">Police</div>
+          </div>
+        </a>
+        <a href="tel:1091" class="glass-card" style="text-decoration:none;display:flex;align-items:center;gap:1rem;padding:1rem;background:rgba(255,51,85,0.05);border:1px solid rgba(255,51,85,0.2);">
+          <div style="font-size:1.8rem;">👩</div>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--text-bright);">1091</div>
+            <div style="font-size:0.75rem;color:var(--red);">Women Helpline</div>
+          </div>
+        </a>
+        <a href="tel:108" class="glass-card" style="text-decoration:none;display:flex;align-items:center;gap:1rem;padding:1rem;background:rgba(0,245,255,0.05);border:1px solid var(--border);">
+          <div style="font-size:1.8rem;">🚑</div>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--text-bright);">108</div>
+            <div style="font-size:0.75rem;color:var(--cyan);">Ambulance</div>
+          </div>
+        </a>
+        <a href="tel:+919876543210" class="glass-card" style="text-decoration:none;display:flex;align-items:center;gap:1rem;padding:1rem;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.2);">
+          <div style="font-size:1.8rem;">👨‍👩‍👧</div>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--text-bright);">Family</div>
+            <div style="font-size:0.75rem;color:var(--green);">Emergency Contact</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAFE SPOTS -->
+<section id="safeSpots" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// Emergency Services</div>
+  <h2 class="section-title">Emergency Safe Spots</h2>
+  <p class="section-desc">AI-verified safe locations near you. Tap to navigate directly.</p>
+  <div class="spots-grid">
+    <div class="spot-card glass-card" onclick="showAlert('🏥 NAVIGATING','Route to City Hospital activated. ETA: 4 min.')">
+      <div class="spot-icon">🏥</div>
+      <div class="spot-name">City Hospital</div>
+      <div class="spot-dist">● 0.4 km away</div>
+      <div class="spot-status">Open 24/7</div>
+    </div>
+    <div class="spot-card glass-card" onclick="showAlert('🚔 NAVIGATING','Route to Police Station activated. ETA: 3 min.')">
+      <div class="spot-icon">🚔</div>
+      <div class="spot-name">Police Station</div>
+      <div class="spot-dist">● 0.7 km away</div>
+      <div class="spot-status">Always Active</div>
+    </div>
+    <div class="spot-card glass-card" onclick="showAlert('🌸 NAVIGATING','Route to Women Help Center activated. ETA: 6 min.')">
+      <div class="spot-icon">🌸</div>
+      <div class="spot-name">Women Help Center</div>
+      <div class="spot-dist">● 1.1 km away</div>
+      <div class="spot-status">Open till 10 PM</div>
+    </div>
+    <div class="spot-card glass-card" onclick="showAlert('🏠 NAVIGATING','Route to Emergency Shelter activated. ETA: 8 min.')">
+      <div class="spot-icon">🏠</div>
+      <div class="spot-name">Emergency Shelter</div>
+      <div class="spot-dist">● 1.8 km away</div>
+      <div class="spot-status">24/7 Safe Haven</div>
+    </div>
+    <div class="spot-card glass-card" onclick="showAlert('☕ NAVIGATING','Route to Safe Cafe activated. ETA: 2 min.')">
+      <div class="spot-icon">☕</div>
+      <div class="spot-name">Safe Cafe</div>
+      <div class="spot-dist">● 0.2 km away</div>
+      <div class="spot-status">Verified Safe Space</div>
+    </div>
+    <div class="spot-card glass-card" onclick="showAlert('🚇 NAVIGATING','Route to Metro Station activated. ETA: 5 min.')">
+      <div class="spot-icon">🚇</div>
+      <div class="spot-name">Metro Station</div>
+      <div class="spot-dist">● 0.9 km away</div>
+      <div class="spot-status">Security Present</div>
+    </div>
+    <div class="spot-card glass-card" onclick="showAlert('🏪 NAVIGATING','Route to Safe Pharmacy activated. ETA: 3 min.')">
+      <div class="spot-icon">💊</div>
+      <div class="spot-name">Safe Pharmacy</div>
+      <div class="spot-dist">● 0.5 km away</div>
+      <div class="spot-status">Open 24/7</div>
+    </div>
+    <div class="spot-card glass-card" onclick="showAlert('🏦 NAVIGATING','Route to Security Bank activated. ETA: 4 min.')">
+      <div class="spot-icon">🏦</div>
+      <div class="spot-name">Secured Bank</div>
+      <div class="spot-dist">● 0.6 km away</div>
+      <div class="spot-status">CCTV Monitored</div>
+    </div>
+  </div>
+</section>
+
+<!-- RADAR - SAFE HUMAN NETWORK -->
+<section style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// Peer Safety Network</div>
+  <h2 class="section-title">Safe Human Radar</h2>
+  <p class="section-desc">Verified helpers, volunteers, and emergency responders near you — detected in real time.</p>
+  <div class="glass-card" style="margin-top:2rem;padding:2rem;display:grid;grid-template-columns:auto 1fr;gap:3rem;align-items:center;">
+    <div class="radar-wrap">
+      <div class="radar">
+        <div class="radar-circle" style="width:60px;height:60px;"></div>
+        <div class="radar-circle" style="width:130px;height:130px;"></div>
+        <div class="radar-circle" style="width:200px;height:200px;"></div>
+        <div class="radar-circle" style="width:270px;height:270px;"></div>
+        <div class="radar-sweep"></div>
+        <div class="radar-crosshair"></div>
+        <!-- User -->
+        <div class="radar-blip" style="top:50%;left:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);width:12px;height:12px;"></div>
+        <!-- Helpers -->
+        <div class="radar-blip" style="top:32%;left:58%;background:var(--green);box-shadow:0 0 8px var(--green);animation-delay:0.3s;"></div>
+        <div class="radar-blip" style="top:62%;left:38%;background:var(--green);box-shadow:0 0 8px var(--green);animation-delay:0.7s;"></div>
+        <div class="radar-blip" style="top:40%;left:30%;background:var(--blue);box-shadow:0 0 8px var(--blue);animation-delay:1s;"></div>
+        <div class="radar-blip" style="top:65%;left:63%;background:var(--yellow);box-shadow:0 0 8px var(--yellow);animation-delay:0.5s;"></div>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.8rem 1rem;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.15);border-radius:8px;">
+          <div style="display:flex;align-items:center;gap:0.8rem;">
+            <span>🙋‍♀️</span>
+            <div><div style="font-size:0.85rem;color:var(--text-bright);">Priya S. — Safora Volunteer</div><div style="font-size:0.7rem;color:var(--text-dim);">180m away • Trust: ★★★★★</div></div>
+          </div>
+          <span class="badge badge-safe">Verified</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.8rem 1rem;background:rgba(0,136,255,0.05);border:1px solid rgba(0,136,255,0.15);border-radius:8px;">
+          <div style="display:flex;align-items:center;gap:0.8rem;">
+            <span>👮‍♂️</span>
+            <div><div style="font-size:0.85rem;color:var(--text-bright);">Officer Ramesh — PCR Unit</div><div style="font-size:0.7rem;color:var(--text-dim);">320m away • On Duty</div></div>
+          </div>
+          <span class="badge" style="background:rgba(0,136,255,0.15);color:var(--blue);border:1px solid rgba(0,136,255,0.3);">Officer</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.8rem 1rem;background:rgba(255,204,0,0.05);border:1px solid rgba(255,204,0,0.15);border-radius:8px;">
+          <div style="display:flex;align-items:center;gap:0.8rem;">
+            <span>🏥</span>
+            <div><div style="font-size:0.85rem;color:var(--text-bright);">Dr. Anjali — Medical Help</div><div style="font-size:0.7rem;color:var(--text-dim);">450m away • First Responder</div></div>
+          </div>
+          <span class="badge badge-medium">Responder</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAB MONITORING -->
+<section id="transport" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// Smart Transport AI</div>
+  <h2 class="section-title">Safe Transport Monitor</h2>
+  <p class="section-desc">AI monitors your cab journey in real-time, detecting route deviations, suspicious stops, and unsafe behavior.</p>
+  <div class="transport-panel">
+    <div class="cab-display glass-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <div>
+          <div style="font-family:'Orbitron',monospace;font-size:0.9rem;font-weight:700;color:var(--text-bright);">🚗 Cab: HR26-DX-4782</div>
+          <div style="font-size:0.75rem;color:var(--text-mid);">Driver: Rajesh Kumar • Rating: 4.6★</div>
+        </div>
+        <span class="badge badge-safe" id="cabBadge">On Route</span>
+      </div>
+      <div class="cab-route-viz">
+        <div style="position:absolute;top:50%;left:5%;transform:translateY(-50%);font-size:0.65rem;color:var(--green);font-family:'Share Tech Mono',monospace;">START</div>
+        <div style="position:absolute;top:50%;left:80%;transform:translateY(-50%);font-size:0.65rem;color:var(--cyan);font-family:'Share Tech Mono',monospace;">DEST</div>
+        <div style="position:absolute;top:50%;left:10%;right:15%;height:2px;background:linear-gradient(90deg,var(--green),var(--cyan));transform:translateY(-50%);border-radius:1px;"></div>
+        <div class="cab-icon" style="top:calc(50% - 14px);">🚗</div>
+        <div style="position:absolute;bottom:8px;left:16px;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--text-dim);">ROUTE TRACKING ACTIVE</div>
+      </div>
+      <div class="deviation-alert" id="deviationAlert">
+        ⚠ Vehicle route changed unexpectedly! Alerting emergency contacts...
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-top:1rem;">
+        <div style="text-align:center;padding:0.6rem;background:rgba(0,245,255,0.04);border:1px solid var(--border);border-radius:6px;">
+          <div style="font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--cyan);">42</div>
+          <div style="font-size:0.65rem;color:var(--text-dim);">km/h</div>
+        </div>
+        <div style="text-align:center;padding:0.6rem;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.1);border-radius:6px;">
+          <div style="font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--green);">92</div>
+          <div style="font-size:0.65rem;color:var(--text-dim);">Safety Score</div>
+        </div>
+        <div style="text-align:center;padding:0.6rem;background:rgba(0,245,255,0.04);border:1px solid var(--border);border-radius:6px;">
+          <div style="font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--cyan);">4 min</div>
+          <div style="font-size:0.65rem;color:var(--text-dim);">ETA</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <button class="btn-secondary" onclick="triggerDeviation()">Simulate Deviation Alert</button>
+      <div class="glass-card" style="padding:1.2rem;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;color:var(--text-dim);margin-bottom:0.8rem;">DRIVER RISK PROFILE</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <div><div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-mid);margin-bottom:0.2rem;"><span>Route Adherence</span><span class="green">96%</span></div><div class="safety-bar"><div class="safety-bar-fill" style="width:96%;background:var(--green);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-mid);margin-bottom:0.2rem;"><span>Speed Control</span><span class="yellow">78%</span></div><div class="safety-bar"><div class="safety-bar-fill" style="width:78%;background:var(--yellow);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-mid);margin-bottom:0.2rem;"><span>Safe Area Coverage</span><span class="green">88%</span></div><div class="safety-bar"><div class="safety-bar-fill" style="width:88%;background:var(--cyan);"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WEARABLE -->
+<section id="wearable" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// IoT Integration</div>
+  <h2 class="section-title">Smart Wearable Integration</h2>
+  <p class="section-desc">Connect your smartwatch, ring, or fitness band for instant silent emergency triggers.</p>
+  <div class="wearable-grid">
+    <div class="wearable-card glass-card">
+      <div class="wearable-icon">⌚</div>
+      <div class="wearable-title">Smartwatch</div>
+      <div class="wearable-desc">Double-tap the crown to silently trigger SOS. Heart rate monitoring auto-activates panic mode.</div>
+      <button class="shake-btn" onclick="wearableTrigger('Smartwatch')">Simulate Tap</button>
+    </div>
+    <div class="wearable-card glass-card">
+      <div class="wearable-icon">💍</div>
+      <div class="wearable-title">Smart ring</div>
+      <div class="wearable-desc">Triple-squeeze your smart ring to activate hidden emergency protocol without attention.</div>
+      <button class="shake-btn" onclick="wearableTrigger('Smart Ring')">Simulate Squeeze</button>
+    </div>
+    <div class="wearable-card glass-card">
+      <div class="wearable-icon">📳</div>
+      <div class="wearable-title">Shake Detection</div>
+      <div class="wearable-desc">Shake your phone hard 3 times to trigger emergency mode — works even with screen off.</div>
+      <button class="shake-btn" onclick="wearableTrigger('Shake')">Simulate Shake</button>
+    </div>
+  </div>
+</section>
+
+<!-- OFFLINE MODE -->
+<section id="offline" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// No Internet Needed</div>
+  <h2 class="section-title">Offline Safety Mode</h2>
+  <p class="section-desc">Safora AI works completely offline using Bluetooth mesh networking and cached safety data.</p>
+  <div class="offline-grid">
+    <div class="glass-card" style="padding:1.8rem;">
+      <div class="section-label">// Mesh Network</div>
+      <h3 style="font-family:'Orbitron',monospace;font-size:0.95rem;color:var(--text-bright);margin-bottom:1rem;">Bluetooth Relay</h3>
+      <div class="mesh-canvas" id="meshCanvas"></div>
+      <div style="margin-top:1rem;font-size:0.8rem;color:var(--text-mid);line-height:1.6;">
+        SOS signals relay through nearby Safora users even without internet. Your emergency reaches help faster.
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="glass-card" style="padding:1.4rem;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">📂</div>
+        <div style="font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--text-bright);margin-bottom:0.3rem;">Cached Safe Routes</div>
+        <div style="font-size:0.8rem;color:var(--text-mid);">Last 5 safe routes stored locally for offline use.</div>
+        <div style="margin-top:0.5rem;" class="module-status active">12 routes cached</div>
+      </div>
+      <div class="glass-card" style="padding:1.4rem;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">👥</div>
+        <div style="font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--text-bright);margin-bottom:0.3rem;">Emergency Contacts</div>
+        <div style="font-size:0.8rem;color:var(--text-mid);">3 contacts accessible without internet. SMS alert queued.</div>
+        <div style="margin-top:0.5rem;" class="module-status active">3 contacts saved</div>
+      </div>
+      <div class="glass-card" style="padding:1.4rem;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">📡</div>
+        <div style="font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--text-bright);margin-bottom:0.3rem;">Satellite SOS</div>
+        <div style="font-size:0.8rem;color:var(--text-mid);">Direct satellite signal for extreme remote emergencies.</div>
+        <div style="margin-top:0.5rem;" class="module-status standby">On Standby</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVIDENCE VAULT -->
+<section id="vault" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// Secure Storage</div>
+  <h2 class="section-title">Digital Evidence Vault</h2>
+  <p class="section-desc">AI-encrypted, blockchain-verified evidence storage. Auto-captures during emergencies.</p>
+  <div class="glass-card" style="padding:2rem;margin-top:2rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+      <div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.65rem;letter-spacing:0.2em;color:var(--text-dim);">VAULT STATUS</div>
+        <div style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--green);margin-top:0.2rem;">🔒 AES-256 Encrypted • Blockchain Verified</div>
+      </div>
+      <button class="btn-secondary" style="font-size:0.7rem;padding:0.6rem 1.2rem;" onclick="document.getElementById('evidenceInput').click()">+ Add Evidence</button>
+      <input type="file" id="evidenceInput" style="display:none;" onchange="uploadEvidence(this)">
+    </div>
+    <div class="vault-grid" id="vaultGrid">
+      <div class="vault-file glass-card">
+        <div class="vault-icon">🎵</div>
+        <div><div class="vault-name">Emergency_Audio_001.mp3</div><div class="vault-meta">Today, 11:42 PM • 2.3 MB</div></div>
+        <div class="vault-encrypted">ENC</div>
+      </div>
+      <div class="vault-file glass-card">
+        <div class="vault-icon">📸</div>
+        <div><div class="vault-name">Screenshot_Threat_1.jpg</div><div class="vault-meta">Today, 11:38 PM • 1.1 MB</div></div>
+        <div class="vault-encrypted">ENC</div>
+      </div>
+      <div class="vault-file glass-card">
+        <div class="vault-icon">📍</div>
+        <div><div class="vault-name">GPS_Log_Journey.gpx</div><div class="vault-meta">Today, 11:30 PM • 45 KB</div></div>
+        <div class="vault-encrypted">ENC</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY REPORTING -->
+<section id="community" style="max-width:1400px;margin:0 auto;">
+  <div class="section-label">// Crowdsourced Intelligence</div>
+  <h2 class="section-title">Community Safety Reports</h2>
+  <p class="section-desc">Report incidents, mark unsafe areas, and contribute to the community safety network.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem;">
+    <div class="glass-card" style="padding:1.8rem;">
+      <h3 style="font-family:'Orbitron',monospace;font-size:0.9rem;color:var(--text-bright);margin-bottom:1.2rem;">Report Incident</h3>
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="form-group">
+          <label>Incident Type</label>
+          <select id="incidentType" style="width:100%;padding:0.8rem 1rem;background:rgba(0,245,255,0.04);border:1px solid var(--border);border-radius:8px;color:var(--text-bright);font-family:'Exo 2',sans-serif;font-size:0.9rem;outline:none;">
+            <option value="harassment" style="background:#040d1a;">Harassment</option>
+            <option value="stalking" style="background:#040d1a;">Stalking</option>
+            <option value="unsafe" style="background:#040d1a;">Unsafe Area</option>
+            <option value="vehicle" style="background:#040d1a;">Suspicious Vehicle</option>
+            <option value="crowd" style="background:#040d1a;">Crowd Panic</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="incidentLocation" placeholder="Describe the location..." style="width:100%;padding:0.8rem 1rem;background:rgba(0,245,255,0.04);border:1px solid var(--border);border-radius:8px;color:var(--text-bright);font-family:'Exo 2',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="incidentDescription" placeholder="Brief description of incident..." style="width:100%;padding:0.8rem 1rem;background:rgba(0,245,255,0.04);border:1px solid var(--border);border-radius:8px;color:var(--text-bright);font-family:'Exo 2',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+        <button class="btn-primary" onclick="submitReport()">Submit Report</button>
+      </div>
+    </div>
+    <div class="glass-card" style="padding:1.8rem;">
+      <h3 style="font-family:'Orbitron',monospace;font-size:0.9rem;color:var(--text-bright);margin-bottom:1.2rem;">Live Community Feed</h3>
+      <div class="incident-list" id="incidentList">
+        <!-- Incidents will be loaded here -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEXT-GEN MODULES -->
+
+<!-- FACE RECOGNITION -->
+<section class="ng-section" id="faceScan">
+  <div class="ng-label">// Computer Vision AI</div>
+  <h2 class="ng-title">Face Recognition Danger Scan</h2>
+  <p class="ng-desc">AI camera scans faces in real-time, detects aggressive expressions, identifies repeated suspicious appearances, and locks on threats.</p>
+  <div class="face-scan-container" id="faceScanContainer">
+    <video id="faceCamera" autoplay playsinline muted style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0.5;display:none;"></video>
+    <div class="face-scan-grid-bg" style="z-index:1;"></div>
+    <div class="face-scan-sweep" id="faceSweep" style="z-index:2;"></div>
+    <div class="face-scan-hud" id="faceHudL">
+      SAFORA AI CAM v4.2<br>
+      RESOLUTION: 1920×1080<br>
+      FPS: 60<br>
+      FACES DETECTED: <span id="faceCount">3</span><br>
+      MODE: THREAT ANALYSIS
+    </div>
+    <div class="face-scan-hud-r" id="faceHudR">
+      LAT: 29.1492° N<br>
+      LON: 75.7217° E<br>
+      CAM: FRONT<br>
+      STATUS: SCANNING
+    </div>
+    <div class="face-threat-bar">
+      <div class="face-threat-label" id="faceThreatLabel">⚠ THREAT PROBABILITY: <span id="faceThreatPct">73</span>%</div>
+      <div class="threat-meter"><div class="threat-fill" id="faceThreatFill" style="width:73%;"></div></div>
+    </div>
+  </div>
+  <div class="face-scan-btns">
+    <button class="btn-secondary" style="font-size:0.7rem;padding:0.6rem 1.3rem;" onclick="runFaceScan()">▶ Run AI Scan</button>
+    <button class="btn-primary" style="font-size:0.7rem;padding:0.6rem 1.3rem;" onclick="lockThreat()">🔒 Lock Target</button>
+    <button class="btn-secondary" style="font-size:0.7rem;padding:0.6rem 1.3rem;" onclick="clearFaceScan()">✕ Clear</button>
+  </div>
+</section>
+
+<!-- BODY LANGUAGE -->
+<section class="ng-section" id="bodyLang">
+  <div class="ng-label">// Pose Estimation AI</div>
+  <h2 class="ng-title">AI Body Language Analysis</h2>
+  <p class="ng-desc">Deep learning detects suspicious movements, aggressive posture, and unsafe body gestures in real-time.</p>
+  <div class="body-lang-grid">
+    <div class="body-figure-wrap" id="bodyFigureWrap">
+      <canvas id="bodyCanvas" width="240" height="260" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+      <div style="position:absolute;top:12px;left:12px;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);opacity:0.8;line-height:1.8;">
+        POSE TRACKING<br>KEYPOINTS: 17<br>CONFIDENCE: 94%
+      </div>
+    </div>
+    <div class="body-analysis-card glass-card">
+      <div style="font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;color:var(--text-bright);margin-bottom:1rem;letter-spacing:0.1em;">AI ANALYSIS REPORT</div>
+      <div class="body-stat-row">
+        <span class="body-stat-name">Suspicious Movement</span>
+        <span class="body-stat-val red" id="suspMovement">62%</span>
+      </div>
+      <div class="body-confidence-bar"><div class="body-conf-fill" id="suspMoveFill" style="width:62%;background:var(--red);"></div></div>
+      <div class="body-stat-row">
+        <span class="body-stat-name">Aggressive Posture</span>
+        <span class="body-stat-val yellow" id="aggressPost">38%</span>
+      </div>
+      <div class="body-confidence-bar"><div class="body-conf-fill" id="aggressFill" style="width:38%;background:var(--yellow);"></div></div>
+      <div class="body-stat-row">
+        <span class="body-stat-name">Unsafe Gestures</span>
+        <span class="body-stat-val cyan" id="unsafeGest">24%</span>
+      </div>
+      <div class="body-confidence-bar"><div class="body-conf-fill" id="unsafeGestFill" style="width:24%;background:var(--cyan);"></div></div>
+      <div style="margin-top:1.2rem;">
+        <div class="body-danger-badge danger-med" id="bodyDangerBadge">⚠ MEDIUM THREAT</div>
+      </div>
+      <button class="btn-secondary" style="width:100%;margin-top:1rem;font-size:0.65rem;" onclick="analyzeBodyLang()">▶ Run Analysis</button>
+    </div>
+  </div>
+</section>
+
+<!-- DRONE SUPPORT -->
+<section class="ng-section" id="droneSupport">
+  <div class="ng-label">// Aerial Emergency AI</div>
+  <h2 class="ng-title">Drone Emergency Support</h2>
+  <p class="ng-desc">Emergency drone dispatch with live aerial surveillance, target lock, and real-time ETA tracking.</p>
+  <div class="drone-panel">
+    <div>
+      <div class="drone-map" id="droneMap">
+        <div class="drone-map-grid"></div>
+        <canvas id="droneCanvas" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+        <div class="drone-icon" id="droneIcon" style="top:80%;left:15%;">🚁</div>
+        <div class="drone-eta-hud">
+          <div style="color:var(--text-dim);font-size:0.58rem;letter-spacing:0.15em;">ETA</div>
+          <span class="drone-eta-num" id="droneETA">04:32</span>
+          <div style="margin-top:0.4rem;color:var(--text-dim);">DRONE: FALCON-7</div>
+          <div style="color:var(--green);">● EN ROUTE</div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;">
+        <div class="drone-feed">
+          <div class="drone-feed-static"></div>
+          <div class="drone-thermal"></div>
+          <div class="drone-crosshair"></div>
+          <div class="drone-feed-label">DRONE CAM • THERMAL</div>
+          <div class="drone-feed-rec">REC</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <button class="btn-pink" onclick="dispatchDrone()" style="width:100%;font-family:'Orbitron',monospace;font-size:0.7rem;padding:0.9rem;letter-spacing:0.12em;border-radius:8px;border:1px solid var(--pink);background:rgba(255,45,120,0.08);color:var(--pink);cursor:pointer;transition:all 0.2s;">🚁 DISPATCH DRONE</button>
+      <div class="drone-status-cards">
+        <div class="drone-stat">
+          <span class="drone-stat-label">STATUS</span>
+          <span class="drone-stat-val green" id="droneStatus">EN ROUTE</span>
+        </div>
+        <div class="drone-stat">
+          <span class="drone-stat-label">DISTANCE</span>
+          <span class="drone-stat-val cyan" id="droneDist">3.8 km</span>
+        </div>
+        <div class="drone-stat">
+          <span class="drone-stat-label">BATTERY</span>
+          <span class="drone-stat-val yellow">87%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CROWD INTELLIGENCE -->
+<section class="ng-section" id="crowdAI">
+  <div class="ng-label">// Swarm Behavior Analysis</div>
+  <h2 class="ng-title">AI Crowd Intelligence</h2>
+  <p class="ng-desc">Real-time crowd density analysis, sudden movement detection, and panic prediction with safe zone mapping.</p>
+  <div class="crowd-grid">
+    <div>
+      <div class="crowd-viz" id="crowdViz">
+        <div style="position:absolute;top:10px;left:12px;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);opacity:0.8;line-height:1.8;">
+          CROWD DENSITY: <span id="crowdDensity">MEDIUM</span><br>
+          PEOPLE COUNT: <span id="crowdCount">~148</span><br>
+          MOVEMENT: <span id="crowdMovement" style="color:var(--yellow);">ERRATIC</span>
+        </div>
+      </div>
+      <div class="crowd-panic-alert" id="crowdPanicAlert">
+        🚨 SUDDEN CROWD SURGE DETECTED — Predict panic in 30 seconds. Move to safe zone immediately!
+      </div>
+    </div>
+    <div class="crowd-analytics">
+      <div class="crowd-metric glass-card">
+        <div class="crowd-metric-title">SAFE CROWD ZONES</div>
+        <div class="crowd-metric-val green" id="crowdSafeZones">3 Active</div>
+      </div>
+      <div class="crowd-metric glass-card">
+        <div class="crowd-metric-title">PANIC PROBABILITY</div>
+        <div class="crowd-metric-val yellow" id="panicProb">28%</div>
+      </div>
+      <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+        <button class="btn-secondary" style="font-size:0.65rem;padding:0.55rem 1rem;" onclick="simulateCrowdPanic()">Simulate Panic</button>
+        <button class="btn-secondary" style="font-size:0.65rem;padding:0.55rem 1rem;" onclick="refreshCrowdData()">Refresh AI</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESCAPE MODE OVERLAY -->
+<div class="escape-overlay" id="escapeOverlay">
+  <div class="escape-warning-ring">
+    <div class="escape-icon">🚨</div>
+    <div style="font-family:'Orbitron',monospace;font-size:0.7rem;font-weight:700;color:var(--red);letter-spacing:0.15em;margin-top:0.3rem;">DANGER</div>
+  </div>
+  <div class="escape-title">AUTO ESCAPE ACTIVATED</div>
+  <div class="escape-subtitle">All emergency protocols engaged simultaneously</div>
+  <div class="escape-actions-grid">
+    <div class="escape-action"><div class="escape-action-icon">🗺️</div><div class="escape-action-label">ROUTE OPEN</div></div>
+    <div class="escape-action"><div class="escape-action-icon">📞</div><div class="escape-action-label">FAKE CALL</div></div>
+    <div class="escape-action"><div class="escape-action-icon">🚨</div><div class="escape-action-label">SIREN ON</div></div>
+  </div>
+  <button class="escape-close" onclick="closeEscapeMode()">✕ CLOSE EMERGENCY MODE</button>
+</div>
+
+<!-- COMMAND CENTER -->
+<section class="ng-section" id="commandCenter">
+  <div class="ng-label">// Military-Grade Control Room</div>
+  <h2 class="ng-title">Emergency Command Center</h2>
+  <div class="command-center">
+    <div class="command-header-bar glass-card">
+      <div class="command-status-pill">SAFORA COMMAND CENTER — LIVE</div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:900;color:var(--red);" id="cmdActiveIncidents">3</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.58rem;color:var(--text-dim);">ACTIVE</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:900;color:var(--green);" id="cmdResolved">142</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.58rem;color:var(--text-dim);">RESOLVED</div>
+        </div>
+      </div>
+      <button class="btn-secondary" style="font-size:0.65rem;padding:0.55rem 1.1rem;" onclick="addCommandIncident()">+ New Incident</button>
+    </div>
+    <div class="command-grid">
+      <div class="command-main glass-card" style="padding:1.4rem;">
+        <div style="font-family:'Orbitron',monospace;font-size:0.7rem;font-weight:700;color:var(--red);margin-bottom:1rem;letter-spacing:0.1em;">ACTIVE INCIDENT FEED</div>
+        <div class="command-incidents-feed" id="cmdIncidentFeed"></div>
+      </div>
+      <div class="cmd-ai-feed glass-card" style="padding:1.2rem;">
+        <div style="font-family:'Orbitron',monospace;font-size:0.68rem;font-weight:700;color:var(--cyan);margin-bottom:0.7rem;letter-spacing:0.1em;">LIVE AI LOG</div>
+        <div id="cmdAiLog"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="f-logo">SAFORA AI</div>
+  <div style="margin-bottom:0.5rem;">Intelligent Women Safety Ecosystem • Version 3.0</div>
+  <div style="margin-top:1rem;color:rgba(0,245,255,0.3);">Built with ❤️ for women's safety worldwide • 2024</div>
+</footer>
+
+<!-- External Scripts -->
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
